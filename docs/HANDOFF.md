@@ -227,7 +227,8 @@ bash scripts/security-check.sh
 - **Commands keep absolute coordinates:** command blocks inside pasted templates still point at the original spot.
 - **Map discovery:** no CurseForge API search yet; that needs the owner's free API key.
 - **Plan card:** it doesn't show `view_area` previews of the result yet.
-- **Bedrock Wi-Fi:** LAN Games only reaches the featured world (Bedrock only discovers port 19132).
+- **Bedrock Wi-Fi:** LAN Games only reaches the featured world (Bedrock only discovers port 19132), and Bedrock 26.60+ doesn't see it at all: 26.60 discovers LAN games with NetherNet broadcasts on UDP 7551, which Geyser doesn't answer yet ([Geyser #6853](https://github.com/GeyserMC/Geyser/issues/6853), PR #6896 unmerged as of 2026-11-14). At home, join by address (`scooter-nyt.tun.ply.gg`, 19132). When it lands (Geyser auto-updates), publish `7551:7551/udp` on the gatekeeper and turn on whatever config option it adds.
+- **Bedrock consoles** (Xbox/PlayStation/Switch) can't add servers by address. The usual route is MCXboxBroadcast (a Geyser extension that shows the server in the Friends tab; needs a Microsoft alt-account sign-in, ToS grey area). Not installed; owner's call.
 - **Saved minigames** keep only the latest save per name; there's no history.
 
 ## 9. Traps already found (read before touching these areas)
