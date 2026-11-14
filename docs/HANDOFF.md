@@ -58,7 +58,8 @@ These also live in Claude's auto-memory. The code enforces them; keep it that wa
   - The Wi-Fi play ports (25570-25579/tcp, 19132/udp) are published on all interfaces on purpose, so `security-check.sh` flags them. The host firewall (migration runbook, Phase 6) should limit them to the LAN.
 - **Addresses:**
   - **Java (playit):** `pgsql-bucks.tun.ply.gg`.
-  - **Bedrock:** `147.185.221.214:23224`.
+  - **Bedrock:** `147.185.221.214:23224` (RakNet: Bedrock older than 26.60 only).
+  - **Bedrock 26.60+ (NetherNet):** needs playit's "Minecraft Bedrock (NetherNet)" tunnel (local `127.0.0.1:19133`) and its token in `deploy/.env` as `GEYSER_NXS_TOKEN`, then `up -d geyser`. Players type the tunnel's hostname with port 19132.
   - **Portal:** `https://worldsmith.tail072963.ts.net:8443` (tailnet only).
   - **Claude connector:** `https://worldsmith.tail072963.ts.net/mcp` (Tailscale Funnel, OAuth).
 
@@ -258,6 +259,7 @@ bash scripts/security-check.sh
 - **Datapacks are usually `project_type: "mod"`** in the v2 API, with `"datapack"` among their loaders. The resolver uses the datapack build when the server can't load the project as a mod or plugin (`catalog.ts`).
 
 **Deploy:**
+- **Bedrock updates itself, so the server must keep up.** Bedrock 26.60 (2026-10-27) dropped RakNet; only NetherNet (TCP/HTTP signaling, then WebRTC UDP) works. Geyser's entrypoint installs the newest hash-checked build at start and switches to newer builds (checked every 6 h) once no Bedrock player is connected; `AUTO_UPDATE=false` pins the baked build. Geyser also always targets the newest *Java* version, so Bedrock Paper worlds run ViaVersion (newest Modrinth release at every start) and the gate lets newer clients into them (`acceptsNewerClients`). Inside the Geyser container, never name env vars `GEYSER_*`: Geyser reads them as config options. Native libraries must unpack under `/geyser` (`/tmp` is noexec).
 - **The gatekeeper network namespace.** Recreating the gatekeeper strands playit and Geyser in the old namespace. Always recreate them together.
 - **Restarts cause a brief 502** on the connector, which is expected.
 - **Never redeploy the hub while a proposal is building.** The build runs inside the hub process, so a restart kills it (this happened to Skyblock, #6: the world was created empty). Check first: `docker logs worldsmith-hub-1 --since 30m | grep -E "proposal_|world_built"`, or `proposal_status`. If it happens anyway, the hub marks the card on its next start (world created → approved with a warning; no world → failed), and Claude finishes the plan's build steps with `build`.
