@@ -179,12 +179,25 @@ export function compileWorld(spec: WorldSpec, opts: { rconPassword: string }): C
     env.EXTRA_ARGS = "--forceUpgrade";
   } else if (spec.minecraft.type === "PAPER") {
     env.PATCH_DEFINITIONS = `/data/${PATCH_DIR}`;
+    if (acceptsNewerClients(spec)) {
+      // Newest release from Modrinth at every start, so it keeps up with Geyser on its own.
+      env.MODRINTH_PROJECTS = "viaversion";
+      env.MODRINTH_ALLOWED_VERSION_TYPE = "release";
+    }
   }
   return {
     image: "itzg/minecraft-server:java25",
     env,
     memoryLimitBytes: (spec.memoryMb + JVM_OVERHEAD_MB) * 1024 * 1024,
   };
+}
+
+/**
+ * Geyser always speaks the newest Java version, and auto-updates. Bedrock worlds on Paper run
+ * ViaVersion so those newer clients (Geyser, and Java players who already updated) still get in.
+ */
+export function acceptsNewerClients(spec: WorldSpec): boolean {
+  return spec.crossplay.bedrock && spec.minecraft.type === "PAPER";
 }
 
 /** itzg applies JSON-path patch sets from this directory at every start. */

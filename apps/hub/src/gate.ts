@@ -73,7 +73,8 @@ export class GateService {
     };
     return {
       versionName: w.version,
-      protocol: w.protocol,
+      // With ViaVersion a newer client fits too: echo its version so the server list doesn't show it red.
+      protocol: w.newerClients && clientProtocol > w.protocol ? clientProtocol : w.protocol,
       motd: lines({ text: "WorldSmith ", color: "gold", bold: true }, { text: `· ${w.name}${lan ? " (Wi-Fi)" : ""}\n`, color: "white" }, stateLine[w.state]!),
       players: w.players,
     };
@@ -118,7 +119,7 @@ export class GateService {
     if (!isValidUsername(input.username)) return kick({ text: "That isn't a valid Minecraft username.", color: "red" });
 
     const w = await this.worlds.view(slug);
-    if (input.protocol !== w.protocol) {
+    if (input.protocol < w.protocol || (input.protocol > w.protocol && !w.newerClients)) {
       audit(this.db, "gate_wrong_version", { name: input.username, protocol: input.protocol, want: w.protocol });
       return kick(
         lines(

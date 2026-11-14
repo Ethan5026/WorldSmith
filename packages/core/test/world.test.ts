@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { compileWorld, instantiateRecipe, loadRecipes, WorldFile, WorldSpec } from "../src/index.ts";
+import { acceptsNewerClients, compileWorld, instantiateRecipe, loadRecipes, WorldFile, WorldSpec } from "../src/index.ts";
 
 const recipesDir = fileURLToPath(new URL("../../../recipes", import.meta.url));
 const RCON = "x".repeat(32);
@@ -103,4 +103,15 @@ test("an upgrade boot runs on vanilla with --forceUpgrade (Paper 26.x can't), th
   assert.equal(upgrade.env.TYPE, "VANILLA");
   assert.equal(upgrade.env.EXTRA_ARGS, "--forceUpgrade");
   assert.equal(upgrade.env.PATCH_DEFINITIONS, undefined);
+});
+
+test("Bedrock Paper worlds get ViaVersion (newest release) so Geyser can always join", () => {
+  const recipes = loadRecipes(recipesDir);
+  const ob = compileWorld(instantiateRecipe(recipes.get("oneblock")!, { slug: "ob", name: "OB" }), { rconPassword: RCON });
+  assert.equal(ob.env.MODRINTH_PROJECTS, "viaversion");
+  assert.equal(ob.env.MODRINTH_ALLOWED_VERSION_TYPE, "release");
+  const spec = instantiateRecipe(recipes.get("vanilla")!, { slug: "vv", name: "V" });
+  spec.crossplay.bedrock = false;
+  assert.equal(compileWorld(spec, { rconPassword: RCON }).env.MODRINTH_PROJECTS, undefined);
+  assert.equal(acceptsNewerClients(spec), false);
 });

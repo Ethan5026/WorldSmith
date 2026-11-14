@@ -1,7 +1,7 @@
 // Worlds: create from recipes, start/stop, the featured world, wake-on-join and idle sleep.
 
 import { randomBytes } from "node:crypto";
-import { instantiateRecipe, loadRecipes, WorldProperties, WorldSpec, type Recipe, type WorldFile } from "@worldsmith/core";
+import { acceptsNewerClients, instantiateRecipe, loadRecipes, WorldProperties, WorldSpec, type Recipe, type WorldFile } from "@worldsmith/core";
 import { audit, type Db } from "./db.ts";
 import type { BackupInfo, MapReport, SavedGame, WorkerClient, WorkerWorldStatus } from "./worker-client.ts";
 import type { AccessService } from "./access.ts";
@@ -51,6 +51,8 @@ export interface WorldView {
   state: WorldState;
   version: string;
   protocol: number;
+  /** ViaVersion is on: newer clients (Geyser, updated Java players) can join too. */
+  newerClients: boolean;
   players: { online: number; max: number };
   backend: string;
   /** Port people on the home network use for this world (null = Wi-Fi play off). */
@@ -358,6 +360,7 @@ export class WorldService {
       state: this.stateOf(slug, s),
       version: spec.minecraft.version,
       protocol: spec.minecraft.protocol,
+      newerClients: acceptsNewerClients(spec),
       players: s.mc?.online ? s.mc.players : { online: 0, max: 20 },
       backend: s.backend,
       lanPort: r.lan_port ?? null,

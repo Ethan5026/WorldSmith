@@ -1,15 +1,25 @@
-# WorldSmith Geyser config (Geyser 2.11.x, config-version 8). Copied over /geyser/config.yml at every start.
-# Bedrock players → this Geyser (UDP 19132) → gatekeeper (127.0.0.1:25565, same network namespace) → world.
-config-version: 8
+# WorldSmith Geyser config (Geyser 2.12.x, config-version 12). Copied over /geyser/config.yml at every start.
+# Bedrock players → this Geyser → gatekeeper (127.0.0.1:25565, same network namespace) → world.
+#
+# Bedrock 26.60+ only connects over NetherNet (WebRTC). playit's "Minecraft Bedrock (NetherNet)"
+# tunnel does the signaling (nxs) and relays gameplay UDP to 127.0.0.1:19133. Older clients and
+# home-Wi-Fi play still use RakNet on 19132. The entrypoint fills in the playit token from
+# GEYSER_NXS_TOKEN (without it, only pre-26.60 clients can join).
+config-version: 12
 
 bedrock:
   address: 0.0.0.0
   port: 19132
-  webrtc-port: 0
-  # RakNet works through the playit UDP tunnel. NetherNet (Bedrock's newer transport) can be added later.
-  transport: raknet
+  webrtc-port: 19133
+  transport: both
   signaling:
-    mode: none
+    mode: nxs
+    # playit already knows the public address of its tunnel.
+    advertise-addresses: []
+    stun-discovery: false
+    nxs:
+      token: file:/geyser/nxs-token
+      endpoint: https://nethernet.playit.gg
 
 java:
   # The gatekeeper: join requests, wake on join, version help apply to Bedrock players too.

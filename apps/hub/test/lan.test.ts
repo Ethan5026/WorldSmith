@@ -89,3 +89,18 @@ test("deleting a world keeps a final backup, frees its Wi-Fi port and moves the 
   assert.equal(worlds.slugForLanPort(25570), undefined);
   assert.equal(worlds.featuredSlug(), "w1", "the next world becomes featured");
 });
+
+test("Bedrock worlds (ViaVersion) let newer clients in; Java-only worlds need the exact version", async () => {
+  const gate = new GateService(db, {} as AccessService, worlds, {} as Push, "Ethan");
+  const bedrock = JSON.stringify({ slug: "w1", name: "World 1", minecraft: { version: "26.2", protocol: 776, type: "PAPER" }, memoryMb: 2048, crossplay: { bedrock: true } });
+  db.prepare("UPDATE worlds SET spec = ? WHERE slug = 'w1'").run(bedrock);
+  const lan = worlds.setLan("w1", true)!;
+  const wrong = (r: unknown) => /runs Minecraft 26\.2/.test(JSON.stringify(r));
+  // Newer client on the Bedrock world: gets past the version check (then stops at access, not version).
+  assert.equal(wrong(await gate.login({ protocol: 780, username: "Steve", host: "x", port: lan }).catch((e) => e)), false);
+  assert.equal((await gate.status(780, lan))!.protocol, 780, "server list shows the newer client as compatible");
+  // Older clients and the Java-only featured world still need 26.2.
+  assert.equal(wrong(await gate.login({ protocol: 770, username: "Steve", host: "x", port: lan })), true);
+  assert.equal(wrong(await gate.login({ protocol: 780, username: "Steve", host: "x", port: 25565 })), true);
+  assert.equal((await gate.status(780, 25565))!.protocol, 776);
+});

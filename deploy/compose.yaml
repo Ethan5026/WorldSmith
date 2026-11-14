@@ -100,7 +100,7 @@ services:
 
   playit:
     profiles: [hub]
-    image: ghcr.io/playit-cloud/playit-agent:1.0.10
+    image: ghcr.io/playit-cloud/playit-agent:1.2.0
     # Same namespace as the gatekeeper, so a tunnel's default local address 127.0.0.1:25565
     # reaches it without host networking.
     network_mode: service:gatekeeper
@@ -130,6 +130,11 @@ services:
         restart: true
     environment:
       FLOODGATE_KEY_B64: ${FLOODGATE_KEY_B64:?set FLOODGATE_KEY_B64 in deploy/.env}
+      # Token of playit's "Minecraft Bedrock (NetherNet)" tunnel (local address 127.0.0.1:19133).
+      # Bedrock 26.60+ needs it to join from outside the home network.
+      # (Not GEYSER_* inside the container: Geyser reads those as its own config options.)
+      NXS_TOKEN: ${GEYSER_NXS_TOKEN:-}
+      UPDATE_HOURS: ${GEYSER_UPDATE_HOURS:-6}
     volumes:
       - geyser-data:/geyser # Geyser's cache of Minecraft assets, logs
     tmpfs: [/tmp]

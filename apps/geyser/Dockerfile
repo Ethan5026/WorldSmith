@@ -8,10 +8,11 @@ RUN cd /pack && zip -qrX /worldsmith.mcpack .
 
 FROM eclipse-temurin:21-jre-alpine
 
-# Pinned build, verified by hash at build time.
-ARG GEYSER_URL=https://download.geysermc.org/v2/projects/geyser/versions/2.11.3/builds/1248/downloads/standalone
-ARG GEYSER_SHA256=17a9e00f3be106c797066664679ca73ebf25af693a750f378a9669ca93b4c07e
-RUN mkdir -p /opt/geyser \
+# Fallback build, verified by hash at build time. The entrypoint keeps Geyser current on its own
+# (newest build from GeyserMC, hash-checked); this one is used only when that download fails.
+ARG GEYSER_URL=https://download.geysermc.org/v2/projects/geyser/versions/2.12.1/builds/1302/downloads/standalone
+ARG GEYSER_SHA256=ccafefeb8f5447396bfc8e5411e5476c59fb84de3b99196b8d1b7de3306e92c8
+RUN apk add --no-cache jq && mkdir -p /opt/geyser \
  && wget -qO /opt/geyser/Geyser-Standalone.jar "$GEYSER_URL" \
  && echo "$GEYSER_SHA256  /opt/geyser/Geyser-Standalone.jar" | sha256sum -c -
 
