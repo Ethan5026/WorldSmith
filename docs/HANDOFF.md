@@ -59,7 +59,7 @@ These also live in Claude's auto-memory. The code enforces them; keep it that wa
 - **Addresses:**
   - **Java (playit):** `pgsql-bucks.tun.ply.gg`.
   - **Bedrock:** `147.185.221.214:23224` (RakNet: Bedrock older than 26.60 only).
-  - **Bedrock 26.60+ (NetherNet):** needs playit's "Minecraft Bedrock (NetherNet)" tunnel (local `127.0.0.1:19133`) and its token in `deploy/.env` as `GEYSER_NXS_TOKEN`, then `up -d geyser`. Players type the tunnel's hostname with port 19132.
+  - **Bedrock 26.60+ (NetherNet):** needs playit's "Minecraft Bedrock (NetherNet)" tunnel (local `127.0.0.1:19133`) and its token in `deploy/.env` as `GEYSER_NXS_TOKEN`, then `up -d geyser`. Done 2026-11-14: players type `scooter-nyt.tun.ply.gg`, port 19132.
   - **Portal:** `https://worldsmith.tail072963.ts.net:8443` (tailnet only).
   - **Claude connector:** `https://worldsmith.tail072963.ts.net/mcp` (Tailscale Funnel, OAuth).
 
