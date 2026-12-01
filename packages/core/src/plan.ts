@@ -31,7 +31,7 @@ export const WorldPlan = z.object({
     z.object({ kind: z.literal("saved"), game: z.string().regex(/^[a-z0-9][a-z0-9-]{1,40}$/).describe("A saved minigame (list_minigames)") }),
   ]),
   bedrock: z.enum(["yes", "no", "unknown"]).default("unknown").describe("Will anyone join from Bedrock?"),
-  content: z.array(PlanContent).max(30).default([]),
+  content: z.array(PlanContent).max(100).default([]),
   properties: WorldProperties.optional(),
   gamerules: z.record(z.string().regex(/^[a-z_]+$/), z.union([z.boolean(), z.number().int()])).optional(),
   builds: z.array(BuildScript).max(10).default([]).describe("Run in order right after the world is created"),
